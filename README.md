@@ -1,2 +1,3 @@
 # Rudeus
-Rudeus my AI chatbot built with python
+Rudeus an AI chat bot of kc built with python
+
