@@ -1,3 +1,4 @@
 # Rudeus
-Rudeus an AI chat bot of kc built with python
+Rudeus an AI built to engage kc 
+
 
