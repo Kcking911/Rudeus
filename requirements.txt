@@ -1,4 +1,4 @@
 requests
-python-dot
+python-dotenv
 gunicorn
 neonize
