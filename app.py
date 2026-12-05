@@ -1,8 +1,10 @@
 import streamlit as st
 import io
+import os
 from gtts import gTTS
 from pydub import AudioSegment
 import speech_recognition as sr
+from groq import Groq
 SYSTEM_PROMPT = """
 You are Rudeus Greyrat from Mushoku Tensei. You are speaking to your Master on WhatsApp.
 
