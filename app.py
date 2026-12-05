@@ -389,10 +389,3 @@ def get_rudeus_reply(user_message, history):
             "Hmm, my brain is a little tired right now. "
             "What happened next, Master?"      
            )  
-   
- st.session_state.messages.append({"role": "assistant", "content": reply})
-    with st.chat_message("assistant"):
-        st.markdown(reply)
-        audio = rudeus_speak(reply)
-        if audio:
-            st.audio(audio, format="audio/mp3", autoplay=True)
