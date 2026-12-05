@@ -284,8 +284,106 @@ if prompt := st.chat_input("Talk to Rudeus..."):
     st.session_state.messages.append({"role": "user", "content": prompt})
     with st.chat_message("user"):
         st.markdown(prompt)
+def get_rudeus_reply(user_message, history):
+    msg = user_message.lower().strip()
 
-    def get_rudeus_reply(user_message, history):  
+    # User name rules
+    if any(
+        x in msg
+        for x in [
+            "what is my name",
+            "who am i",
+            "write my name"
+        ]
+    ):
+        return rudeus_write_user_name()
+
+    # Rudeus name rules
+    if (
+        "what is your name" in msg
+        or "who are you" in msg
+    ):
+        return (
+            "My name is Rudeus Greyrat. "
+            "But my friends call me Rudy. "
+            "It is nice to meet you, Master."
+        )
+
+    if (
+        "write your name" in msg
+        or "spell your name" in msg
+    ):
+        return rudeus_write_name()
+
+    # Greetings
+    greetings = [
+        "hi",
+        "hello",
+        "hey",
+        "good morning",
+        "good afternoon",
+        "good evening",
+        "good night"
+    ]
+
+    if msg in greetings:
+        if msg == "good morning":
+            return (
+                "Good morning, Master. "
+                "Did you sleep well? "
+                "What are we working on today?"
+            )
+
+        if msg == "good night":
+            return (
+                "Good night, Master. "
+                "Rest well. "
+                "Did you have a good day today?"
+            )
+
+        return rudeus_greet()
+
+    # AI response
+    try:
+        messages = [
+            {
+                "role": "system",
+                "content": SYSTEM_PROMPT
+            }
+        ]
+
+        for m in history[-6:]:
+            messages.append(
+                {
+                    "role": m["role"],
+                    "content": m["content"]
+                }
+            )
+
+        messages.append(
+            {
+                "role": "user",
+                "content": user_message
+            }
+        )
+
+        response = client.chat.completions.create(
+            model="llama-3.3-70b-versatile",
+            messages=messages,
+            temperature=0.7,
+            max_tokens=250
+        )
+
+        return response.choices[0].message.content
+
+    except Exception as e:
+        print(e)
+
+        return (
+            "I see, Master... "
+            "Hmm, my brain is a little tired right now. "
+            "What happened next, Master?"      
+           )  
    
  st.session_state.messages.append({"role": "assistant", "content": reply})
     with st.chat_message("assistant"):
