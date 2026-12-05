@@ -273,8 +273,6 @@ if audio_input:
         with st.chat_message("assistant"):
             st.markdown(reply)
             audio = rudeus_speak(reply)
-              reply = get_rudeus_reply(heard_text, st.session_state.messages)
-
     st.session_state.messages.append({"role": "assistant", "content": reply})
     with st.chat_message("assistant"):
         st.markdown(reply)
