@@ -285,8 +285,9 @@ if prompt := st.chat_input("Talk to Rudeus..."):
     with st.chat_message("user"):
         st.markdown(prompt)
 
-    reply = get_rudeus_reply(prompt)
-    st.session_state.messages.append({"role": "assistant", "content": reply})
+    def get_rudeus_reply(user_message, history):  
+   
+ st.session_state.messages.append({"role": "assistant", "content": reply})
     with st.chat_message("assistant"):
         st.markdown(reply)
         audio = rudeus_speak(reply)
