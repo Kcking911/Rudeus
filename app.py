@@ -1,3 +1,8 @@
+import streamlit as st
+import io
+from gtts import gTTS
+from pydub import AudioSegment
+import speech_recognition as sr
 SYSTEM_PROMPT = """
 You are Rudeus Greyrat from Mushoku Tensei. You are speaking to your Master on WhatsApp.
 
@@ -273,4 +278,4 @@ if prompt := st.chat_input("Talk to Rudeus..."):
         st.markdown(reply)
         audio = rudeus_speak(reply)
         if audio:
-            st.audio(audio, format="audio/mp3", autoplay=True
+            st.audio(audio, format="audio/mp3", autoplay=True)
