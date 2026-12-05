@@ -200,19 +200,31 @@ def understand_voice_note(audio_bytes):
         return f"ERROR: {e}"
 
 # ================= CHAT LOGIC =================
-def get_rudeus_reply(user_message):
+def get_rudeus_reply(user_message, history):
+    # 1. Keep the name rules first - they are private
     msg = user_message.lower().strip()
-
-    # 1. User asks about HIS OWN name -> Say KC
-    if "what is my name" in msg or "who am i" in msg or "do you know my name" in msg or "write my name" in msg or "who is kc" in msg:
-        return rudeus_write_user_name()
-
-    # 2. User asks Rudeus to write HIS name
+    if any(x in msg for x in ["what is my name", "who am i", "write my name"]):
+        return f"Your name is...\n\n**KC**\n\nThat is you, Master."
     if "write your name" in msg or "spell your name" in msg:
-        if "cool" in msg:
-            return rudeus_write_name_cool()
-        return rudeus_write_name()
+        return "My name is...\n\n**Rudeus Greyrat**\n\nBut my friends call me Rudy."
 
+    # 2. Brain - call Groq
+    try:
+        messages = [{"role": "system", "content": SYSTEM_PROMPT}]
+        # Add last 6 messages so he remembers
+        for m in history[-6:]:
+            messages.append({"role": m["role"], "content": m["content"]})
+        messages.append({"role": "user", "content": user_message})
+
+        response = client.chat.completions.create(
+            model="llama-3.3-70b-versatile",
+            messages=messages,
+            temperature=0.7,
+            max_tokens=250
+        )
+        return response.choices[0].message.content
+    except Exception as e:
+        return f"I see, Master... Hmm, my brain is a little tired right now. Tell me more about that, Master. What happened next?"
     # 3. User asks who is Rudeus
     if "what is your name" in msg or "who are you" in msg:
         return "My name is Rudeus Greyrat. But my friends call me Rudy. It is nice to meet you, Master.\n\nSo, what are we working on today, Master?"
