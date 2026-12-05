@@ -286,7 +286,6 @@ if prompt := st.chat_input("Talk to Rudeus..."):
         st.markdown(prompt)
 
     reply = get_rudeus_reply(prompt)
-
     st.session_state.messages.append({"role": "assistant", "content": reply})
     with st.chat_message("assistant"):
         st.markdown(reply)
