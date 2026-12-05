@@ -5,11 +5,7 @@ from gtts import gTTS
 from pydub import AudioSegment
 import speech_recognition as sr
 from groq import Groq
-GROQ_API_KEY = os.getenv(gsk_QFfQ3n22reyA8o1RGxJLNGdyb3FY3zocyhTc58V2rxFYzAQA8
-)
-client = Groq(
-    api_key=GROQ_API_KEY
-)
+client = Groq (api_key=GROQ_API_KEY)
 SYSTEM_PROMPT = """
 You are Rudeus Greyrat from Mushoku Tensei. You are speaking to your Master on WhatsApp.
 
