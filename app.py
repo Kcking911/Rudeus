@@ -1,10 +1,8 @@
 import streamlit as st
-import io
 import os
-from gtts import gTTS
-from pydub import AudioSegment
-import speech_recognition as sr
-from groq import Groq 
+from groq import Groq
+
+client = Groq(api_key=os.environ.get("GROQ_API_KEY")
 
 SYSTEM_PROMPT = """
 You are Rudeus Greyrat from Mushoku Tensei. You are speaking to your Master on WhatsApp.
@@ -172,47 +170,33 @@ def rudeus_write_user_name():
 def rudeus_greet():
     return "Ah, Master. You're here. It is good to see you. What are we working on today?"
 
-# ================= VOICE FUNCTIONS - NEW =================
-def rudeus_speak(text):
-    try:
-        clean_text = text.replace("\n", " ")
-        tts = gTTS(text=clean_text, lang='en', slow=False)
-        file_path = "rudeus_voice.mp3"
-        tts.save(file_path)
-        return file_path
-    except Exception:
-        return None
-
-def understand_voice_note(audio_bytes):
-    """Rudeus listens to voice note and turns it into text"""
-    try:
-        audio = AudioSegment.from_file(io.BytesIO(audio_bytes))
-        wav_io = io.BytesIO()
-        audio.export(wav_io, format="wav")
-        wav_io.seek(0)
-        recognizer = sr.Recognizer()
-        with sr.AudioFile(wav_io) as source:
-            audio_data = recognizer.record(source)
-            text = recognizer.recognize_google(audio_data)
-            return text
-    except sr.UnknownValueError:
-        return None
-    except Exception as e:
-        return f"ERROR: {e}"
-
 # ================= CHAT LOGIC =================
 def get_rudeus_reply(user_message, history):
-    # 1. Keep the name rules first - they are private
     msg = user_message.lower().strip()
-    if any(x in msg for x in ["what is my name", "who am i", "write my name"]):
-        return f"Your name is...\n\n**KC**\n\nThat is you, Master."
-    if "write your name" in msg or "spell your name" in msg:
-        return "My name is...\n\n**Rudeus Greyrat**\n\nBut my friends call me Rudy."
 
-    # 2. Brain - call Groq
+    # User name rules
+    if any(x in msg for x in ["what is my name", "who am i", "write my name"]):
+        return rudeus_write_user_name()
+
+    # Rudeus name rules
+    if "what is your name" in msg or "who are you" in msg:
+        return "My name is Rudeus Greyrat. But my friends call me Rudy. It is nice to meet you, Master."
+
+    if "write your name" in msg or "spell your name" in msg:
+        return rudeus_write_name()
+
+    # Greetings
+    greetings = ["hi", "hello", "hey", "good morning", "good afternoon", "good evening", "good night"]
+    if msg in greetings:
+        if msg == "good morning":
+            return "Good morning, Master. Did you sleep well? What are we working on today?"
+        if msg == "good night":
+            return "Good night, Master. Rest well. Did you have a good day today?"
+        return rudeus_greet()
+
+    # AI response
     try:
         messages = [{"role": "system", "content": SYSTEM_PROMPT}]
-        # Add last 6 messages so he remembers
         for m in history[-6:]:
             messages.append({"role": m["role"], "content": m["content"]})
         messages.append({"role": "user", "content": user_message})
@@ -225,21 +209,8 @@ def get_rudeus_reply(user_message, history):
         )
         return response.choices[0].message.content
     except Exception as e:
-        return f"I see, Master... Hmm, my brain is a little tired right now. Tell me more about that, Master. What happened next?"
-    # 3. User asks who is Rudeus
-    if "what is your name" in msg or "who are you" in msg:
-        return "My name is Rudeus Greyrat. But my friends call me Rudy. It is nice to meet you, Master.\n\nSo, what are we working on today, Master?"
-
-    # 4. Greetings
-    if msg in ["hi", "hello", "hey", "yo", "good morning", "good night", "good afternoon", "good evening"]:
-        if "morning" in msg:
-            return "Good morning, Master. Did you sleep well? I hope today goes well for you.\n\nWhat are we doing today, Master?"
-        if "night" in msg:
-            return "Good night, Master. Rest well. I will be here tomorrow if you need me.\n\nDid you have a good day today, Master?"
-        return rudeus_greet()
-
-    # 5. Everything else -> This is where your AI call goes
-    return f"I see, Master... Hmm, tell me more about that. What happened next, Master?\n\n[Your AI reply for: '{user_message}' goes here]"
+        print(e)
+        return "I see, Master... Hmm, my brain is a little tired right now. What happened next, Master?"
 
 # ================= STREAMLIT APP =================
 st.set_page_config(page_title="Rudeus Greyrat", page_icon="✨")
@@ -254,137 +225,13 @@ for m in st.session_state.messages:
     with st.chat_message(m["role"]):
         st.markdown(m["content"])
 
-# --- VOICE NOTE INPUT - RUDEUS LISTENS ---
-st.write("---")
-st.write("🎤 Send a Voice Note to Rudeus")
-audio_input = st.audio_input("Record your voice")
-
-if audio_input:
-    st.audio(audio_input)
-    with st.spinner("Rudeus is listening..."):
-        audio_bytes = audio_input.read()
-        heard_text = understand_voice_note(audio_bytes)
-
-    if heard_text and not heard_text.startswith("ERROR"):
-        st.success(f"You said: {heard_text}")
-        st.session_state.messages.append({"role": "user", "content": heard_text})
-        reply = get_rudeus_reply(heard_text)
-        st.session_state.messages.append({"role": "assistant", "content": reply})
-        with st.chat_message("assistant"):
-            st.markdown(reply)
-            audio = rudeus_speak(reply)
-    st.session_state.messages.append({"role": "assistant", "content": reply})
-    with st.chat_message("assistant"):
-        st.markdown(reply)
-        try:
-                st.audio(audio, format="audio/mp3", autoplay=True)
-        st.rerun()
-    elif heard_text is None:
-        st.warning("Sorry, Master. I could not hear you clearly. Can you try again, Master?")
-    else:
-        st.error(f"Sorry, Master. Something went wrong: {heard_text}")
-
 if prompt := st.chat_input("Talk to Rudeus..."):
     st.session_state.messages.append({"role": "user", "content": prompt})
     with st.chat_message("user"):
         st.markdown(prompt)
-def get_rudeus_reply(user_message, history):
-    msg = user_message.lower().strip()
 
-    # User name rules
-    if any(
-        x in msg
-        for x in [
-            "what is my name",
-            "who am i",
-            "write my name"
-        ]
-    ):
-        return rudeus_write_user_name()
+    reply = get_rudeus_reply(prompt, st.session_state.messages)
 
-    # Rudeus name rules
-    if (
-        "what is your name" in msg
-        or "who are you" in msg
-    ):
-        return (
-            "My name is Rudeus Greyrat. "
-            "But my friends call me Rudy. "
-            "It is nice to meet you, Master."
-        )
-
-    if (
-        "write your name" in msg
-        or "spell your name" in msg
-    ):
-        return rudeus_write_name()
-
-    # Greetings
-    greetings = [
-        "hi",
-        "hello",
-        "hey",
-        "good morning",
-        "good afternoon",
-        "good evening",
-        "good night"
-    ]
-
-    if msg in greetings:
-        if msg == "good morning":
-            return (
-                "Good morning, Master. "
-                "Did you sleep well? "
-                "What are we working on today?"
-            )
-
-        if msg == "good night":
-            return (
-                "Good night, Master. "
-                "Rest well. "
-                "Did you have a good day today?"
-            )
-
-        return rudeus_greet()
-
-    # AI response
-    try:
-        messages = [
-            {
-                "role": "system",
-                "content": SYSTEM_PROMPT
-            }
-        ]
-
-        for m in history[-6:]:
-            messages.append(
-                {
-                    "role": m["role"],
-                    "content": m["content"]
-                }
-            )
-
-        messages.append(
-            {
-                "role": "user",
-                "content": user_message
-            }
-        )
-
-        response = client.chat.completions.create(
-            model="llama-3.3-70b-versatile",
-            messages=messages,
-            temperature=0.7,
-            max_tokens=250
-        )
-
-        return response.choices[0].message.content
-
-    except Exception as e:
-        print(e)
-
-        return (
-            "I see, Master... "
-            "Hmm, my brain is a little tired right now. "
-            "What happened next, Master?"      
-           )  
+    st.session_state.messages.append({"role": "assistant", "content": reply})
+    with st.chat_message("assistant"):
+        st.markdown(reply)
