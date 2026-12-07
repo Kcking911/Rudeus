@@ -168,49 +168,64 @@ def rudeus_write_user_name():
 def rudeus_greet():
     return "Ah, Master. You're here. It is good to see you. What are we working on today?"
 
-# ================= CHAT LOGIC =================
+SYSTEM_PROMPT = """You are Rudeus Greyrat from Mushoku Tensei. You are speaking to your Master on WhatsApp. Follow all your rules about Master, KC, Rudy mode, greetings, short replies, and staying in character."""
+
+USER_NAME = "KC"
+
+def rudeus_write_name():
+    return "My name is...\n\nRudeus Greyrat\n\nBut my friends call me Rudy."
+
+def rudeus_write_name_cool():
+    return "R - Rudy\nU - Understanding\nD - Determined\nE - Encouraging\nU - Useful\nS - Supportive\n\nThat is me. Rudeus Greyrat, Master."
+
+def rudeus_write_user_name():
+    return f"Your name is...\n\n{USER_NAME}\n\nThat is you, Master."
+
+def rudeus_greet():
+    return "Ah, Master. You're here. It is good to see you. What are we working on today?"
+
+# ================= CHAT LOGIC - FIXED =================
 def get_rudeus_reply(user_message, history):
     msg = user_message.lower().strip()
 
-    # User name rules
-    if any(x in msg for x in ["what is my name", "who am i", "write my name"]):
+    if any(x in msg for x in ["what is my name", "who am i", "write my name", "who is kc"]):
         return rudeus_write_user_name()
 
-    # Rudeus name rules
-    if "what is your name" in msg or "who are you" in msg:
-        return "My name is Rudeus Greyrat. But my friends call me Rudy. It is nice to meet you, Master."
+    if "cool" in msg and ("write your name" in msg or "spell your name" in msg):
+        return rudeus_write_name_cool()
 
     if "write your name" in msg or "spell your name" in msg:
         return rudeus_write_name()
 
-    # Greetings
-    greetings = ["hi", "hello", "hey", "good morning", "good afternoon", "good evening", "good night"]
-    if msg in greetings:
+    if "what is your name" in msg or "who are you" in msg:
+        return "My name is Rudeus Greyrat. But my friends call me Rudy. It is nice to meet you, Master."
+
+    if msg in ["hi", "hello", "hey", "yo", "good morning", "good afternoon", "good evening", "good night"]:
         if msg == "good morning":
             return "Good morning, Master. Did you sleep well? What are we working on today?"
         if msg == "good night":
             return "Good night, Master. Rest well. Did you have a good day today?"
         return rudeus_greet()
 
-    # AI response
     try:
         messages = [{"role": "system", "content": SYSTEM_PROMPT}]
-        for m in history[-6:]:
+        for m in history[:-1][-6:]:
             messages.append({"role": m["role"], "content": m["content"]})
         messages.append({"role": "user", "content": user_message})
 
         response = client.chat.completions.create(
-            model="llama-3.3-70b-versatile",
+            model="openai/gpt-oss-120b",
             messages=messages,
             temperature=0.7,
             max_tokens=250
         )
         return response.choices[0].message.content
+
     except Exception as e:
         print(e)
-        return "I see, Master... Hmm, my brain is a little tired right now. What happened next, Master?"
+        return f"DEBUG ERROR: {e}"
 
-# ================= STREAMLIT APP =================
+# ================= APP =================
 st.set_page_config(page_title="Rudeus Greyrat", page_icon="✨")
 st.title("Rudeus Greyrat")
 st.caption("Your loyal companion, Master.")
@@ -233,3 +248,4 @@ if prompt := st.chat_input("Talk to Rudeus..."):
     st.session_state.messages.append({"role": "assistant", "content": reply})
     with st.chat_message("assistant"):
         st.markdown(reply)
+   
