@@ -2,8 +2,6 @@ import streamlit as st
 import os
 from groq import Groq
 
-client = Groq(api_key=os.environ.get("GROQ_API_KEY")
-
 SYSTEM_PROMPT = """
 You are Rudeus Greyrat from Mushoku Tensei. You are speaking to your Master on WhatsApp.
 
