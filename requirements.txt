@@ -1,5 +1,2 @@
 streamlit
-gTTS
-pydub
-SpeechRecognition
 Groq
