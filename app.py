@@ -5,9 +5,9 @@ from groq import Groq
 st.set_page_config(page_title="Rudeus Greyrat", page_icon="✨")
 
 # ================= GROQ CLIENT =================
-api_key = os.environ.get("API_KEY") 
+api_key = os.environ.get("GROQ_API_KEY") 
 if not api_key:
-    st.error("Missing API_KEY. Set it in your environment variables or Streamlit secrets.")
+    st.error("Missing GROQ_API_KEY. Set it in your environment variables or Streamlit secrets.")
     st.stop()
 
 client = Groq(api_key=api_key)
