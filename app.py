@@ -4,7 +4,7 @@ from groq import Groq
 from bot_engine import generate_reply
 
 st.set_page_config(page_title="Rudeus Greyat", page_icon="✨")
-st.title("Rudeus Greyat" page_icon="✨")
+st.title("Rudeus Greyat")
 
 if "messages" not in st.session_state:
     st.session_state.messages = []
