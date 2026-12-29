@@ -1,28 +1,46 @@
+import io
 import os
+import qrcode
 import streamlit as st
 from groq import Groq
 from bot_engine import generate_reply
 
-st.set_page_config(page_title="Rudeus Greyat", page_icon="✨")
-st.title("Rudeus Greyat")
+st.set_page_config(page_title="Rudeus Greyrat", page_icon="✨")
+st.title("Rudeus Greyrat")
+st.caption("Your loyal companion, Master.")
+
+with st.expander("WhatsApp Linking QR Code"):
+    # Set WHATSAPP_QR_DATA in Render (e.g. a wa.me link or pairing code from your bot)
+    qr_data = os.getenv("WHATSAPP_QR_DATA", "").strip()
+    custom_qr = st.text_input("QR payload / WhatsApp link", value=qr_data)
+    if custom_qr:
+        qr_img = qrcode.make(custom_qr)
+        buf = io.BytesIO()
+        qr_img.save(buf, format="PNG")
+        st.image(buf.getvalue(), caption="Scan with WhatsApp", width=240)
+    else:
+        st.info("Set WHATSAPP_QR_DATA on Render or enter a WhatsApp link/code above to generate a QR code.")
 
 if "messages" not in st.session_state:
-    st.session_state.messages = []
+    st.session_state.messages = [{"role": "assistant", "content": rudeus_greet()}]
 
 for msg in st.session_state.messages:
     with st.chat_message(msg["role"]):
         st.markdown(msg["content"])
 
-if prompt := st.chat_input("Ask something..."):
+if prompt := st.chat_input("Talk to Rudeus..."):
     st.session_state.messages.append({"role": "user", "content": prompt})
     with st.chat_message("user"):
         st.markdown(prompt)
 
-    reply = generate_reply(prompt, st.session_state.messages)
+    try:
+        reply = generate_reply(prompt, st.session_state.messages[:-1])
+    except Exception as e:
+        reply = f"DEBUG ERROR: {e}"
+
     st.session_state.messages.append({"role": "assistant", "content": reply})
     with st.chat_message("assistant"):
         st.markdown(reply)
-st.set_page_config(page_title="Rudeus Greyrat", page_icon="✨")
 
 # ================= GROQ CLIENT =================
 api_key = os.environ.get("GROQ_API_KEY", "").strip().strip('"').strip("'") 
